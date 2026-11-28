@@ -1,4 +1,4 @@
-# Token Radar v1
+# Token Radar v2
 
 [![make.fun bounty](https://make.fun/badge/token-radar-01.svg)](https://make.fun/bounty/token-radar-01)
 [![Rank](https://make.fun/badge/token-radar-01/xclouds8/token-radar-01/rank.svg)](https://make.fun/bounty/token-radar-01)
@@ -14,7 +14,17 @@ The pre-token protocols worth farming first — a token launch radar for the
 protocols by an implied value — what a token would be worth if the protocol's
 record stayed as it is. It never predicts whether or when a token is issued.
 
-## The model (`lib/model.ts`, `radar-v1-catmed`)
+## The model (`lib/model.ts`, `radar-v2-catmed`)
+
+v2 keeps the v1 model exactly — same four factors, same calibration, same
+board. What changed is the surface, after a mock-judge review of v1: the
+board now shows a Farm strategy column (action · gas · horizon) and the
+valuation maths inline under each implied value (`TVL × multiple × growth ×
+maturity × breadth`), rows carry a WATCHLIST badge only on curated picks
+(EARLY FIND on the rest), and the detail drawer shows cost/horizon pills on
+the farm-plan card (Est. Capital · Gas · Horizon · 6 steps, all derived from
+the plan itself — no APY is shown because the snapshot carries no yield
+figure). The search placeholder no longer clips.
 
 ```
 implied = TVL x category multiple x growth x maturity x breadth

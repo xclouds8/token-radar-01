@@ -1,4 +1,6 @@
-// Token Radar v1 — the entry program (Node 22, standard library only).
+// Token Radar v2 — the entry program (Node 22, standard library only).
+// v2 changes nothing in the run: the model and the board are v1's; only the
+// dashboard/ files (farm column, inline maths, farm-plan pills) are new.
 //
 // Reads the sealed snapshot from /input/snapshot.json (or --input <file|dir>),
 // scores every pre-token protocol with the model in lib/model.ts, writes the

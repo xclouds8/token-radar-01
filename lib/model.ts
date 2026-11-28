@@ -1,4 +1,7 @@
-// Token Radar v1 — model: implied value from the snapshot's own figures.
+// Token Radar v2 — model: implied value from the snapshot's own figures.
+// v2 keeps the v1 model exactly (same four factors, same calibration); only
+// the dashboard surface changed: the farm column, the inline maths line and
+// the farm-plan pills are presentation, not a new model.
 //
 // A protocol's launch is the token it may issue one day. This model asks what
 // that token would be worth if the protocol's record stayed as it is. It never
@@ -92,7 +95,7 @@ export const MODEL: ModelConstants = {
   median_cap_multiple: 3,
 };
 
-export const MODEL_VERSION = 'radar-v1-catmed';
+export const MODEL_VERSION = 'radar-v2-catmed';
 
 /** How many pre-token protocols below the watchlist floor the early radar carries, by TVL. */
 export const EARLY_ROWS = 160;
