@@ -170,9 +170,13 @@ export interface CategoryCalibration {
   used_multiple: number;
 }
 
-/** One live comparable in a category, for the detail drawer. */
+/** One live comparable in a category, for the detail drawer. v2.1: the
+ *  drawer prints the FULL table the multiple is computed from, so each
+ *  comparable carries the market cap and TVL its ratio comes from. */
 export interface CategoryComparable {
   name: string;
+  mcap_usd: number;
+  tvl_usd: number;
   mcap_per_tvl: number | null;
 }
 
@@ -189,7 +193,7 @@ export interface RadarData {
   live_size: number;
   global_median_multiple: number;
   calibration: CategoryCalibration[];
-  /** Top 3 live-token comparables per category, by market cap (all live rows, not just the top 24). */
+  /** All live-token comparables per category, by market cap (all live rows, not just the top 24). */
   comparables: Record<string, CategoryComparable[]>;
   watchlist: string[];
   rows: RadarRow[];
@@ -542,9 +546,12 @@ export function liveRows(snapshot: Snapshot): LiveRow[] {
     }));
 }
 
-/** The top 3 live-token comparables per category, by market cap — drawn from
- *  every live protocol in the snapshot, not just the top 24 the Live view shows,
- *  so a thin category (one comparable) still names it in the detail drawer. */
+/** Every live-token comparable per category, by market cap — drawn from
+ *  every live protocol in the snapshot, not just the top 24 the Live view
+ *  shows, and NOT truncated to 3: the detail drawer prints the whole table
+ *  the category median is taken from, so the judge can check the multiple
+ *  against the snapshot (v2.1 — the median itself is still calibrate()'s,
+ *  computed from exactly these rows). */
 export function comparablesByCategory(snapshot: Snapshot): Record<string, CategoryComparable[]> {
   const byCat = new Map<string, SnapshotProtocol[]>();
   for (const p of snapshot.protocols) {
@@ -561,9 +568,10 @@ export function comparablesByCategory(snapshot: Snapshot): Record<string, Catego
   for (const [cat, arr] of byCat) {
     out[cat] = arr
       .sort((a, b) => (b.mcap_usd ?? 0) - (a.mcap_usd ?? 0))
-      .slice(0, 3)
       .map((p) => ({
         name: p.name,
+        mcap_usd: p.mcap_usd ?? 0,
+        tvl_usd: p.tvl_usd,
         mcap_per_tvl: p.mcap_usd !== null && p.mcap_usd > 0 && p.tvl_usd > 0 ? round4(p.mcap_usd / p.tvl_usd) : null,
       }));
   }

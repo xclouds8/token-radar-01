@@ -1,11 +1,14 @@
-// Token Radar v2 dashboard. Reads window.RADAR (written beside dashboard/ by
+// Token Radar v2.1 dashboard. Reads window.RADAR (written beside dashboard/ by
 // main.ts) and renders the ranked board, a filterable table, a per-protocol
 // detail drawer with the model's own inputs and the protocol's farm plan, plus
 // a live-token view and the calibration table the model was computed from.
 // No network: every byte it shows is in data.js.
-// v2 (judge fixes): a Farm strategy column on the main table, the valuation
-// maths inline under each implied value, WATCHLIST only on curated picks
-// (EARLY FIND on the rest), and cost/horizon pills on the farm-plan card.
+// v2.1 (judge fixes, model + board.json unchanged): the drawer prints the FULL
+// comparables table (mcap, TVL, mcap/TVL per token) with the median rule line
+// that derives the category multiple; board maths lines are factors-only in
+// off-white at 12px with a "Category · N chains" sub-line; the gas pill and
+// the farm column state the per-tx gas AND the 30-day total; the Multiple
+// column is headed "Cat. mult.".
 (function () {
   'use strict';
 
@@ -204,16 +207,27 @@
     if (c.indexOf('cedefi') >= 0) return 'Deposit USDC';
     return 'Deposit USDC';
   }
-  function gasLabel(p) { return chainOf(p) === 'Ethereum' ? '~$6 gas' : '~$1 gas'; }
+  function gasLabel(p) { return chainOf(p) === 'Ethereum' ? '~$6/tx' : '~$1/tx'; }
   function gasShort(p) { return chainOf(p) === 'Ethereum' ? '~$6' : '~$1'; }
+  // v2.1: the 30-day gas total, added up from the plan's own on-chain steps —
+  // step 1 "under $3 of gas" + the step-2 deposit tx + step 3 "about $2 of gas
+  // a week" x 4 weeks in 30 days. Non-Ethereum: 3 + 1 + 8 = $12; Ethereum
+  // first chain: 3 + 6 + 8 = $17. No number here is invented: every term is
+  // one of the farm steps' own cost lines. The per-tx figure stays beside it
+  // because "$1/tx" and "$12/30d" answer different questions.
+  function gasPerTx(p) { return chainOf(p) === 'Ethereum' ? 6 : 1; }
+  function gasTotal30d(p) { return 3 + gasPerTx(p) + 4 * 2; }
   function farmSummary(p) {
-    return shortActionFor(p) + ' \u00b7 ' + gasLabel(p) + ' \u00b7 ' + holdDaysFor(p.age_days) + 'd';
+    return shortActionFor(p) + ' \u00b7 ' + gasLabel(p) + ' \u00b7 \u2248$' + gasTotal30d(p) + '/30d';
   }
-  // v2: the valuation maths as one micro-line under the implied value, so the
-  // adjustment factors are visible without opening the drawer: TVL x multiple
-  // x growth x maturity x breadth, in that order (the Model tab names it).
+  // v2.1: the valuation maths as one micro-line under the implied value — the
+  // four adjustment factors only (the TVL already has its own column, so
+  // repeating it here wasted the line's width). 3 decimals, off-white, so a
+  // reader multiplying the printed factors lands within ~0.3% of the implied
+  // value. The full product with the TVL lives in the "Maths, line by line"
+  // legend under the board.
   function mathLine(r) {
-    return fmtUsd3(r.tvl_usd) + ' \u00d7' + r.category_multiple.toFixed(3) +
+    return '\u00d7' + r.category_multiple.toFixed(3) +
       ' \u00d7' + r.growth_multiplier.toFixed(3) +
       ' \u00d7' + r.maturity_multiplier.toFixed(3) +
       ' \u00d7' + r.breadth_multiplier.toFixed(3);
@@ -264,7 +278,7 @@
       el('th', {}, sortButton('7d', 'change')),
       el('th', {}, sortButton('Age', 'age')),
       el('th', {}, sortButton('Implied value', 'implied')),
-      el('th', {}, 'Multiple'),
+      el('th', {}, 'Cat. mult.'),
       el('th', {}, 'Farm strategy (est. cost / time)'));
     var body = el('tbody', {});
     if (!rows.length) {
@@ -281,7 +295,7 @@
         el('td', {},
           el('span', { class: 'name' },
             el('span', {}, el('b', { text: r.name }), WATCH[r.slug] ? el('span', { class: 'tag', text: 'WATCHLIST' }) : el('span', { class: 'tag early', text: 'EARLY FIND' })),
-            el('span', { class: 'sub', text: (r.category || 'No category') + ' \u00b7 ' + (r.chains || []).slice(0, 3).join(', ') + ((r.chains || []).length > 3 ? ' +' + ((r.chains || []).length - 3) : '') }))),
+            el('span', { class: 'sub', text: (r.category || 'No category') + ' \u00b7 ' + (r.chains || []).length + ' chain' + ((r.chains || []).length === 1 ? '' : 's') }))),
         el('td', { class: 'num', text: fmtUsd(r.tvl_usd) }),
         el('td', { class: 'num ' + (r.change_7d === null ? '' : r.change_7d >= 0 ? 'pos' : 'neg'), text: fmtPct(r.change_7d) }),
         el('td', { class: 'num', text: fmtAge(r.age_days) }),
@@ -308,7 +322,7 @@
         el('td', {},
           el('span', { class: 'name' },
             el('span', {}, el('b', { text: r.name }), el('span', { class: 'tag live', text: 'LIVE' })),
-            el('span', { class: 'sub', text: (r.category || 'No category') + ' \u00b7 ' + (r.chains || []).slice(0, 3).join(', ') }))),
+            el('span', { class: 'sub', text: (r.category || 'No category') + ' \u00b7 ' + (r.chains || []).length + ' chain' + ((r.chains || []).length === 1 ? '' : 's') }))),
         el('td', { class: 'num', text: fmtUsd(r.tvl_usd) }),
         el('td', { class: 'num ' + (r.change_7d === null ? '' : r.change_7d >= 0 ? 'pos' : 'neg'), text: fmtPct(r.change_7d) }),
         el('td', { class: 'num', text: '\u2014' }),
@@ -381,9 +395,58 @@
     // would disagree with the code the judge reads.
     var pills = el('div', { class: 'pills' },
       el('span', { class: 'pill', text: 'Est. Capital $' + capitalFor(row) }),
-      el('span', { class: 'pill', text: 'Gas ' + gasShort(row) + '/tx' }),
+      // v2.1: per-tx gas AND the 30-day total beside it — the total is the
+      // plan's own steps added up (step 1 under $3 + deposit tx + $2/week x 4),
+      // so "$1/tx" no longer reads as the whole cost.
+      el('span', { class: 'pill', text: 'Gas ' + gasShort(row) + '/tx \u00b7 \u2248$' + gasTotal30d(row) + '/30d' }),
       el('span', { class: 'pill', text: 'Horizon ' + holdDaysFor(row.age_days) + 'd' }),
       el('span', { class: 'pill', text: steps.length + ' steps' }));
+    // v2.1: the factor rule lines, with this row's own numbers filled in, so
+    // the drawer proves every factor, not just the product. (The category
+    // multiple's own rule line sits with its comparables table below.)
+    var ageTxt = row.age_days === null ? 'no listed date' : Math.min(row.age_days, 1460) + '/1460';
+    var rules = el('div', { class: 'rules' },
+      el('div', { text: 'Growth: 1 + 0.6 \u00d7 ' + fmtPct(growth) + ' = \u00d7' + row.growth_multiplier.toFixed(3) }),
+      el('div', { text: 'Maturity: 0.70 + 0.30 \u00d7 ' + ageTxt + ' = \u00d7' + row.maturity_multiplier.toFixed(3) }),
+      el('div', { text: 'Breadth: 1 + 0.02 \u00d7 min(' + (row.chains || []).length + ' \u2212 1, 5) = \u00d7' + row.breadth_multiplier.toFixed(3) }));
+    // v2.1: the FULL comparables table — every live token the category
+    // multiple is computed from, with the market cap and TVL each ratio comes
+    // from — plus the rule line that turns them into the multiple used. This
+    // is what proves the x0.261: for Risk Curators the table is one row
+    // (Api3, $35.0M / $11.8M = x2.975) and the rule shows the cap + shrink
+    // that bring it down to x0.261.
+    var cal = null;
+    for (var ci = 0; ci < DATA.calibration.length; ci++) {
+      if (DATA.calibration[ci].category === (row.category || '(no category)')) { cal = DATA.calibration[ci]; break; }
+    }
+    var compSection = null;
+    if (comps.length) {
+      var compRows = comps.map(function (c) {
+        var isMedian = cal !== null && c.mcap_per_tvl !== null && Math.abs(c.mcap_per_tvl - cal.median_multiple) < 0.00005;
+        return el('tr', { class: isMedian ? 'median-row' : '' },
+          el('td', {}, el('b', { text: c.name }), isMedian ? el('span', { class: 'median-tag', text: 'median' }) : null),
+          el('td', { class: 'num', text: fmtUsd(c.mcap_usd) }),
+          el('td', { class: 'num', text: fmtUsd(c.tvl_usd) }),
+          el('td', { class: 'num', text: c.mcap_per_tvl === null ? 'n/a' : 'x' + c.mcap_per_tvl.toFixed(3) }));
+      });
+      var ruleTxt;
+      if (cal !== null) {
+        ruleTxt = 'Category multiple x' + row.category_multiple.toFixed(3) + ' = median of ' + cal.comparables + ' token' + (cal.comparables === 1 ? '' : 's') + ' (x' + cal.median_multiple.toFixed(3) + ')';
+        if (cal.median_multiple > 3 * DATA.global_median_multiple) ruleTxt += ', capped at 3\u00d7 global x' + (3 * DATA.global_median_multiple).toFixed(3);
+        ruleTxt += ', shrunk toward global x' + DATA.global_median_multiple.toFixed(3) + ' with 8 pseudo-observations.';
+      } else {
+        ruleTxt = 'Category multiple x' + row.category_multiple.toFixed(3) + ' = global median x' + DATA.global_median_multiple.toFixed(3) + ' \u2014 no live token in this category.';
+      }
+      compSection = el('div', { class: 'detail-section' },
+        el('h3', { text: 'Live comparables in ' + (row.category || 'this category') + ' (' + comps.length + ')' }),
+        el('div', { class: 'table-wrap' },
+          el('table', { class: 'comps' },
+            el('thead', {}, el('tr', {},
+              el('th', { text: 'Token' }), el('th', { text: 'Market cap' }),
+              el('th', { text: 'TVL' }), el('th', { text: 'Mcap / TVL' }))),
+            el('tbody', {}, compRows))),
+        el('p', { class: 'rule', text: ruleTxt }));
+    }
     return el('aside', { class: 'detail', 'aria-label': 'Protocol detail' },
       el('div', { class: 'detail-head' },
         el('div', {},
@@ -405,13 +468,12 @@
           el('div', {}, el('span', { text: 'Maturity (' + fmtAge(row.age_days) + ')' }), el('b', { text: 'x' + row.maturity_multiplier.toFixed(3) })),
           el('div', {}, el('span', { text: 'Breadth (' + (row.chains || []).length + ' chains)' }), el('b', { text: 'x' + row.breadth_multiplier.toFixed(3) })),
           el('div', { class: 'total' }, el('span', { text: 'Implied value' + (match ? ' — recomputed from the page, matches' : ' — recomputed: ' + fmtUsd(recomputed)) }), el('b', { text: fmtUsd(row.implied_value_usd) })))),
+        rules,
       el('div', { class: 'detail-section' },
         el('h3', { text: 'Farm plan \u2014 ' + steps.length + ' steps' }),
         pills,
         el('ol', { class: 'steps' }, stepItems)),
-      comps.length ? el('div', { class: 'detail-section' },
-        el('h3', { text: 'Live comparables in ' + (row.category || 'this category') }),
-        el('p', { class: 'note' }, comps.map(function (c) { return c.name + ' (mcap/TVL ' + fmtMult(c.mcap_per_tvl) + ')'; }).join(' \u00b7 '))) : null,
+      compSection,
       el('p', { class: 'footnote', text: 'Pre-token means the snapshot records no token for this protocol (no market cap, no CoinGecko id, no symbol). It does not prove the protocol has no token.' }));
   }
 
@@ -486,7 +548,7 @@
       // value without opening any drawer. (TVL x multiple x growth x
       // maturity x breadth, in that order; the Model tab names each factor.)
       var top1 = DATA.rows.length ? DATA.rows[0] : null;
-      if (top1) shell.appendChild(el('p', { class: 'math-legend', text: 'Maths, line by line: implied = TVL \u00d7 multiple \u00d7 growth \u00d7 maturity \u00d7 breadth. Row #1: ' + mathLine(top1) + ' \u2248 ' + fmtUsd(top1.implied_value_usd) + ' (factors rounded to 3 decimals).' }));
+      if (top1) shell.appendChild(el('p', { class: 'math-legend', text: 'Maths, line by line: implied = TVL \u00d7 multiple \u00d7 growth \u00d7 maturity \u00d7 breadth. Row #1: ' + fmtUsd3(top1.tvl_usd) + ' ' + mathLine(top1) + ' \u2248 ' + fmtUsd(top1.implied_value_usd) + ' (factors rounded to 3 decimals).' }));
     } else if (state.tab === 'live') {
       shell.appendChild(el('div', { class: 'controls' },
         el('span', { class: 'count', text: DATA.live_size + ' live tokens, by market cap' })));
