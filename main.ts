@@ -1,4 +1,11 @@
-// Token Radar v2 — the entry program (Node 22, standard library only).
+// Token Radar v2.2 — the entry program (Node 22, standard library only).
+// v2.2 fixes the crash that rejected v2's grade run (exit 1): main.ts used to
+// copy every file in screenshots/ to /output, but the repository keeps older
+// versions' shots as history (9 files at the v2.1 head), and buildDossier
+// refuses more than 4 — so the grader's run died in buildDossier while local
+// runs (3 shots in the working copy) passed. Only the three files named in
+// SCREENSHOTS below are copied now; the rest of screenshots/ is history.
+//
 // v2 changes nothing in the run: the model and the board are v1's; only the
 // dashboard/ files (farm column, inline maths, farm-plan pills) are new.
 //
@@ -27,6 +34,11 @@ const here = fileURLToPath(new URL('.', import.meta.url));
 const TEXT_MAX_BYTES = 65_536;
 const SCREENSHOT_CAPS = { max: 4, max_bytes: 524_288 };
 const IMAGE_NAME = /^[A-Za-z0-9_][A-Za-z0-9._-]{0,127}$/;
+
+/** The screenshots this submission hands in: the current version's three views.
+ * screenshots/ keeps older versions as history, so copying the whole directory
+ * would hand the scorer 9 images and buildDossier refuses more than 4. */
+const SCREENSHOTS = ['1-board-v2.1.jpg', '2-detail-v2.1.jpg', '3-filtered-v2.1.jpg'];
 
 /** --name <value> out of the arguments, or the fallback. */
 function arg(name: string, fallback: string): string {
@@ -71,8 +83,24 @@ function copyFiles(from: string, to: string): string[] {
   return copied;
 }
 
+/** Copy exactly the named files from `from` into `to`; a missing or non-file entry is a hard error, not a silent skip. */
+function copyNamed(from: string, to: string, names: string[]): string[] {
+  mkdirSync(to, { recursive: true });
+  const copied: string[] = [];
+  for (const name of names) {
+    const path = join(from, name);
+    if (!existsSync(path) || !statSync(path).isFile()) {
+      process.stderr.write(`token radar: screenshots/${name}: the submission's screenshot is missing from the repository\n`);
+      process.exit(1);
+    }
+    copyFileSync(path, join(to, name));
+    copied.push(name);
+  }
+  return copied;
+}
+
 copyFiles(join(here, 'dashboard'), join(out, 'dashboard'));
-const shots = copyFiles(join(here, 'screenshots'), join(out, 'screenshots'));
+const shots = copyNamed(join(here, 'screenshots'), join(out, 'screenshots'), SCREENSHOTS);
 if (shots.length < 3) {
   process.stderr.write(`token radar: screenshots/ holds ${shots.length} image${shots.length === 1 ? '' : 's'}: hand in 3, the board, a detail view and a filtered view\n`);
   process.exit(1);
