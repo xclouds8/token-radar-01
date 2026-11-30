@@ -1,4 +1,6 @@
-/* Token Radar v2.3 — dark radar-console theme. One palette, two radii, two families.
+/* Token Radar v2.4 — dark radar-console theme. One palette, two radii, two families.
+   v2.4: 6-tile KPI strip, formula line, accounting bar, check strip, evidence
+   grid (3 ladder/fit columns), 9-column board, verdict pills, off-list tag.
    v2.3: 6-column board (no factor strips on rows), tag 12px, stat labels
    off-white, formula block enlarged to 16px, n=1 badge + sensitivity line
    styles, calibration table unchanged.
@@ -26,7 +28,7 @@
 html { color-scheme: dark; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 400 15px/1.5 var(--font-body); }
 h1, h2, h3 { margin: 0; letter-spacing: -.02em; }
-h1 { font-size: 30px; line-height: 1.15; font-weight: 650; }
+h1 { font-size: 27px; line-height: 1.15; font-weight: 650; }
 h2 { font-size: 19px; line-height: 1.25; font-weight: 600; }
 h3 { font-size: 15px; line-height: 1.3; font-weight: 600; }
 p { margin: 0; }
@@ -45,13 +47,13 @@ a { color: var(--green); }
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
 .brand-name { font-family: var(--font-num); font-size: 12px; letter-spacing: .14em; color: var(--muted); text-transform: uppercase; }
 .top-meta { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); justify-content: flex-end; color: var(--muted); font-size: 13px; font-family: var(--font-num); }
-.lede { padding: var(--s5) 0 var(--s4); max-width: 78ch; }
+.lede { padding: var(--s4) 0 var(--s3); max-width: 78ch; }
 .lede p { color: var(--muted); margin-top: var(--s2); }
 .lede p b { color: var(--ink); font-weight: 600; }
-.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s3); padding: var(--s4) 0; }
-.kpi { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r2); padding: var(--s4); }
+.kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--s3); padding: var(--s4) 0; }
+.kpi { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r2); padding: var(--s3); }
 .kpi span { display: block; color: #b9c9bf; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
-.kpi b { display: block; font-family: var(--font-num); font-size: 22px; font-weight: 600; margin-top: var(--s1); }
+.kpi b { display: block; font-family: var(--font-num); font-size: 20px; font-weight: 600; margin-top: var(--s1); }
 .kpi small { color: #a9bcb0; font-size: 12px; }
 .tabs { display: flex; gap: var(--s1); padding: 3px; border: 1px solid var(--line); border-radius: var(--r1); background: var(--panel); width: max-content; max-width: 100%; }
 .tabs button { min-height: 32px; padding: 0 var(--s4); border: 0; border-radius: 6px; background: transparent; color: var(--muted); }
@@ -88,6 +90,32 @@ tbody tr[data-selected="true"] { background: #1d2b22; }
 .tag { display: inline-block; font-family: var(--font-num); font-size: 12px; color: var(--amber); border: 1px solid #4a3a14; border-radius: 4px; padding: 1px 6px; margin-left: 6px; vertical-align: 1px; white-space: nowrap; }
 .tag.live { color: var(--green); border-color: #1d4a3a; }
 .tag.early { color: var(--muted); border-color: var(--line); }
+.tag.offlist { color: #c9d8ce; border-color: var(--line); }
+/* v2.4: the integrity strip — formula line, accounting bar, check strip. */
+.formula-line, .accounting, .checks { font-family: var(--font-num); font-size: 12px; line-height: 1.55; color: #a9bcb0; padding: var(--s2) 0; }
+.formula-line b, .accounting b, .checks b { color: var(--amber); }
+.accounting, .checks { border-top: 1px solid var(--line); }
+/* v2.4: the evidence grid — the two ladders and the fits, three columns. */
+.evidence { padding: var(--s4) 0; }
+.ev-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--s4); }
+.ev-grid.two { grid-template-columns: 1fr 1fr; }
+.ev-col { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r2); padding: var(--s4); }
+.ev-col h3 { font-size: 13px; margin-bottom: var(--s1); }
+.ev-note { font-size: 12px; color: var(--muted); line-height: 1.5; margin-top: var(--s2); }
+.ev { font-size: 12px; }
+.ev th, .ev td { padding: 4px 8px; }
+.ev tr.kept td { color: var(--green); }
+.ev tr.kept td:first-child { color: var(--ink); }
+.farm-line { font-size: 13px; color: #a9bcb0; padding-top: var(--s3); }
+.farm-line b { color: var(--amber); }
+/* v2.4: the 9-column board — tighter cells so launch, odds, range and the
+   verdict all fit at 1440px. */
+.board9 { font-size: 13px; }
+.board9 th, .board9 td { padding: 8px 8px; }
+.verdict { display: inline-block; font-family: var(--font-num); font-size: 11px; font-weight: 700; border-radius: 4px; padding: 1px 6px; white-space: nowrap; }
+.v-farm { color: #0a0e0c; background: var(--green); }
+.v-marg { color: #171207; background: var(--amber); }
+.v-skip { color: var(--muted); background: var(--panel2); border: 1px solid var(--line); }
 .empty { padding: var(--s6) var(--s5); text-align: center; display: grid; gap: var(--s3); justify-items: center; }
 .empty p { color: var(--muted); }
 .button { min-height: 36px; padding: 0 var(--s4); border: 1px solid var(--line); border-radius: var(--r1); background: var(--panel); }
@@ -151,6 +179,7 @@ tbody tr[data-selected="true"] { background: #1d2b22; }
 @media (max-width: 900px) {
   .shell { padding: var(--s4); }
   .kpis { grid-template-columns: 1fr 1fr; }
+  .ev-grid { grid-template-columns: 1fr; }
   .field input { min-width: 0; width: 100%; }
   .top-meta { justify-content: flex-start; }
 }
