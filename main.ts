@@ -1,4 +1,15 @@
-// Token Radar v2.3 — the entry program (Node 22, standard library only).
+// Token Radar v2.4 — the entry program (Node 22, standard library only).
+// v2.4 replaces the v2 factor model with a fitted one: the launch value is a
+// size curve fitted on the 128 priced comps (ln(mcap) on ln(TVL)), the token
+// odds are a logistic fit on the 383 dated peers, both with a held-out
+// ladder that tests every term twice and keeps only what both blind tests
+// improve, and the farm verdicts are costed (slice, gas, hours, net/hour).
+// The board now ranks all 198 rankable pre-token protocols (watchlist 40 +
+// 138 below the floor + 20 above it), and the dashboard carries the
+// integrity strip (KPI strip, formula, accounting, checks) and the evidence
+// section both ladders print on. Category multiples are still computed and
+// shown, but as a tested term the ladder did not keep — the price is the
+// fitted curve, not the category median.
 // v2.3 changes the farm-step templates in lib/model.ts (step 2 tags the
 // points claim Speculative, step 3 names one concrete weekly action) and the
 // dashboard/ presentation (6-column board, farm cell, n=1 badge, sensitivity
@@ -44,7 +55,7 @@ const IMAGE_NAME = /^[A-Za-z0-9_][A-Za-z0-9._-]{0,127}$/;
 /** The screenshots this submission hands in: the current version's three views.
  * screenshots/ keeps older versions as history, so copying the whole directory
  * would hand the scorer 9 images and buildDossier refuses more than 4. */
-const SCREENSHOTS = ['1-board-v2.3.jpg', '2-detail-v2.3.jpg', '3-filtered-v2.3.jpg'];
+const SCREENSHOTS = ['1-board-v2.4.jpg', '2-detail-v2.4.jpg', '3-filtered-v2.4.jpg'];
 
 /** --name <value> out of the arguments, or the fallback. */
 function arg(name: string, fallback: string): string {
@@ -122,6 +133,6 @@ for (const name of shots) {
 writeFileSync(join(out, 'dossier.json'), buildDossier(out, { text_max_bytes: TEXT_MAX_BYTES, screenshots: SCREENSHOT_CAPS, dashboard: { max_files: 400, max_bytes: 4_194_304 } }));
 
 process.stdout.write(
-  `token radar: ${snapshot.protocols.length} protocols, ${snapshot.watchlist.length} on the watchlist, ${board.length} rows scored (${radar.early_size} early, ${radar.live_size} live set aside)\n` +
+  `token radar: ${snapshot.protocols.length} protocols, ${snapshot.watchlist.length} on the watchlist, ${board.length} rows scored (${radar.early_size} early + ${radar.offlist_size} off-list, ${radar.live_size} live set aside)\n` +
     `token radar: wrote ${join(out, 'board.json')}, ${join(out, 'data.js')}, ${join(out, 'dashboard')} (3 files), ${join(out, 'screenshots')} (${shots.length} images) and ${join(out, 'dossier.json')}\n`,
 );
