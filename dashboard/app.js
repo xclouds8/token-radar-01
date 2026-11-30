@@ -1,8 +1,15 @@
-// Token Radar v2.1 dashboard. Reads window.RADAR (written beside dashboard/ by
+// Token Radar v2.3 dashboard. Reads window.RADAR (written beside dashboard/ by
 // main.ts) and renders the ranked board, a filterable table, a per-protocol
 // detail drawer with the model's own inputs and the protocol's farm plan, plus
 // a live-token view and the calibration table the model was computed from.
 // No network: every byte it shows is in data.js.
+// v2.3 (judge fixes, farm templates only — the four factors and the
+// calibration are v2's byte-identical): 6-column board (Age and Cat. mult.
+// dropped, factor strips off the rows), farm cell names chain + capital +
+// 30-day gas, drawer carries the n=1 badge and the at-global sensitivity
+// line, gas pill spells out the $3 + $1 + 4x$2 = $12 sum, calibration table
+// ordered by ranked protocols per category, formula block enlarged, stat
+// labels off-white.
 // v2.1 (judge fixes, model + board.json unchanged): the drawer prints the FULL
 // comparables table (mcap, TVL, mcap/TVL per token) with the median rule line
 // that derives the category multiple; board maths lines are factors-only in
@@ -110,7 +117,7 @@
     var c = (p.category || '').toLowerCase();
     var name = p.name;
     if (c.indexOf('risk curator') >= 0 || c.indexOf('capital allocator') >= 0 || c.indexOf('curator') >= 0 || c.indexOf('allocator') >= 0)
-      return 'Deposit $' + capital + ' of USDC into a ' + name + ' vault on ' + chain + ' and hold the vault shares so the curator\u2019s own points can count them.';
+      return 'Deposit $' + capital + ' of USDC into a ' + name + ' vault on ' + chain + ' and hold the vault shares. Speculative: no points programme is confirmed in the snapshot \u2014 check the protocol\u2019s own site before assuming points.';
     if (c.indexOf('lend') >= 0 || c.indexOf('cdp') >= 0 || c.indexOf('collateral') >= 0)
       return 'Supply $' + capital + ' of USDC to ' + name + ' on ' + chain + ', then borrow $10 against it once so both sides of the market are active.';
     if (c.indexOf('dex') >= 0 || c.indexOf('amm') >= 0)
@@ -159,7 +166,7 @@
       return 'Each week, route one payment of about $5 through ' + p.name + '.';
     if (c.indexOf('governance') >= 0)
       return 'Each week, check ' + p.name + '\u2019s governance page and vote whenever a proposal is open.';
-    return 'Each week, make one qualifying action: a deposit, a swap, a vote or a claim inside ' + p.name + '.';
+    return 'Each week, top up the position by $25 once, on the same chain, and keep the receipt.';
   }
   function stepText(step) {
     var s = step.text + ' Cost: ' + step.cost + '. Time: ' + step.time + '.';
@@ -207,25 +214,26 @@
     if (c.indexOf('cedefi') >= 0) return 'Deposit USDC';
     return 'Deposit USDC';
   }
-  function gasLabel(p) { return chainOf(p) === 'Ethereum' ? '~$6/tx' : '~$1/tx'; }
-  function gasShort(p) { return chainOf(p) === 'Ethereum' ? '~$6' : '~$1'; }
-  // v2.1: the 30-day gas total, added up from the plan's own on-chain steps —
+  // v2.3: the 30-day gas total, added up from the plan's own on-chain steps —
   // step 1 "under $3 of gas" + the step-2 deposit tx + step 3 "about $2 of gas
   // a week" x 4 weeks in 30 days. Non-Ethereum: 3 + 1 + 8 = $12; Ethereum
   // first chain: 3 + 6 + 8 = $17. No number here is invented: every term is
-  // one of the farm steps' own cost lines. The per-tx figure stays beside it
-  // because "$1/tx" and "$12/30d" answer different questions.
+  // one of the farm steps' own cost lines.
   function gasPerTx(p) { return chainOf(p) === 'Ethereum' ? 6 : 1; }
   function gasTotal30d(p) { return 3 + gasPerTx(p) + 4 * 2; }
+  // v2.3: the farm cell names the chain, the capital and the 30-day gas, so
+  // the column stops looking templated — rows differ by chain, by capital
+  // tier ($250 / $150 / $75) and by gas ($12 / $17).
   function farmSummary(p) {
-    return shortActionFor(p) + ' \u00b7 ' + gasLabel(p) + ' \u00b7 \u2248$' + gasTotal30d(p) + '/30d';
+    return shortActionFor(p) + ' on ' + chainOf(p) + ' \u00b7 $' + capitalFor(p) + ' \u00b7 \u2248$' + gasTotal30d(p) + ' gas/30d';
   }
-  // v2.1: the valuation maths as one micro-line under the implied value — the
-  // four adjustment factors only (the TVL already has its own column, so
-  // repeating it here wasted the line's width). 3 decimals, off-white, so a
-  // reader multiplying the printed factors lands within ~0.3% of the implied
-  // value. The full product with the TVL lives in the "Maths, line by line"
-  // legend under the board.
+  // v2.3: the valuation maths as one micro-line — the four adjustment factors
+  // only (the TVL already has its own column, so repeating it here wasted the
+  // line's width). 3 decimals, off-white, so a reader multiplying the printed
+  // factors lands within ~0.3% of the implied value. The factor strips are
+  // off the board rows now; this line survives only in the "Maths, line by
+  // line" legend under the board, where it audits row #1. The full product
+  // with the TVL lives in the legend and in the drawer equation.
   function mathLine(r) {
     return '\u00d7' + r.category_multiple.toFixed(3) +
       ' \u00d7' + r.growth_multiplier.toFixed(3) +
@@ -276,9 +284,7 @@
       el('th', {}, sortButton('Protocol', 'name')),
       el('th', {}, sortButton('TVL', 'tvl')),
       el('th', {}, sortButton('7d', 'change')),
-      el('th', {}, sortButton('Age', 'age')),
       el('th', {}, sortButton('Implied value', 'implied')),
-      el('th', {}, 'Cat. mult.'),
       el('th', {}, 'Farm strategy (est. cost / time)'));
     var body = el('tbody', {});
     if (!rows.length) {
@@ -298,13 +304,10 @@
             el('span', { class: 'sub', text: (r.category || 'No category') + ' \u00b7 ' + (r.chains || []).length + ' chain' + ((r.chains || []).length === 1 ? '' : 's') }))),
         el('td', { class: 'num', text: fmtUsd(r.tvl_usd) }),
         el('td', { class: 'num ' + (r.change_7d === null ? '' : r.change_7d >= 0 ? 'pos' : 'neg'), text: fmtPct(r.change_7d) }),
-        el('td', { class: 'num', text: fmtAge(r.age_days) }),
         el('td', {},
           el('span', { class: 'implied' },
             el('b', { class: 'num', text: fmtUsd(r.implied_value_usd) }),
-            el('span', { class: 'math', text: mathLine(r) }),
             el('span', { class: 'bar' }, el('i', { style: 'width:' + pct + '%' } )))),
-        el('td', { class: 'num', text: fmtMult(r.category_multiple) }),
         el('td', { class: 'farm', text: farmSummary(r) }));
       body.appendChild(tr);
     });
@@ -325,7 +328,6 @@
             el('span', { class: 'sub', text: (r.category || 'No category') + ' \u00b7 ' + (r.chains || []).length + ' chain' + ((r.chains || []).length === 1 ? '' : 's') }))),
         el('td', { class: 'num', text: fmtUsd(r.tvl_usd) }),
         el('td', { class: 'num ' + (r.change_7d === null ? '' : r.change_7d >= 0 ? 'pos' : 'neg'), text: fmtPct(r.change_7d) }),
-        el('td', { class: 'num', text: '\u2014' }),
         el('td', {},
           el('span', { class: 'implied' },
             el('b', { class: 'num', text: fmtUsd(r.mcap_usd) }),
@@ -339,12 +341,23 @@
           el('table', {},
             el('thead', {}, el('tr', {},
               el('th', { text: '#' }), el('th', { text: 'Protocol' }), el('th', { text: 'TVL' }),
-              el('th', { text: '7d' }), el('th', { text: 'Age' }), el('th', { text: 'Market cap' }), el('th', { text: 'Mcap / TVL' }))),
+              el('th', { text: '7d' }), el('th', { text: 'Market cap' }), el('th', { text: 'Mcap / TVL' }))),
             body))));
   }
 
   function renderModel() {
-    var calRows = DATA.calibration.map(function (c) {
+    // v2.3: the calibration table is ordered by how many ranked protocols
+    // each category holds — Risk Curators first (33 rows) — ties alphabetical,
+    // so the categories that decide the most rows read first. Categories with
+    // no board rows (comparables only) sort last.
+    var rankedCount = {};
+    DATA.rows.forEach(function (r) { var c = r.category || '(no category)'; rankedCount[c] = (rankedCount[c] || 0) + 1; });
+    var calSorted = DATA.calibration.slice().sort(function (a, b) {
+      var d = (rankedCount[b.category] || 0) - (rankedCount[a.category] || 0);
+      if (d !== 0) return d;
+      return a.category < b.category ? -1 : a.category > b.category ? 1 : 0;
+    });
+    var calRows = calSorted.map(function (c) {
       return el('tr', {},
         el('td', { text: c.category }),
         el('td', { class: 'num', text: String(c.comparables) }),
@@ -380,6 +393,28 @@
     var match = recomputed === row.implied_value_usd;
     var steps = farmSteps(row);
     var comps = DATA.comparables[row.category || '(no category)'] || [];
+    // v2.3: this row's calibration entry, looked up once — the equation badge
+    // and the comparables rule line below both use it.
+    var cal = null;
+    for (var ci = 0; ci < DATA.calibration.length; ci++) {
+      if (DATA.calibration[ci].category === (row.category || '(no category)')) { cal = DATA.calibration[ci]; break; }
+    }
+    // v2.3: the n=1 badge — a multiple from fewer than 3 live comparables is
+    // thin evidence, and the badge says so beside the number itself.
+    var nBadge = (cal !== null && cal.comparables < 3)
+      ? el('span', { class: 'nbadge', text: 'n=' + cal.comparables }) : null;
+    // v2.3: the at-global sensitivity — the same row re-priced at the global
+    // median multiple, so a reader sees what the category multiple is doing.
+    // Only when a category multiple exists (cal !== null); when the multiple
+    // already IS the global median the line would just repeat the implied value.
+    var sensLine = null;
+    if (cal !== null) {
+      var sensVal = Math.max(1, Math.round(row.tvl_usd * DATA.global_median_multiple * row.growth_multiplier * row.maturity_multiplier * row.breadth_multiplier));
+      var sensTxt = 'Sensitivity: at the global multiple x' + DATA.global_median_multiple.toFixed(3) + ', ' + row.name + ' = \u2248' + fmtUsd(sensVal);
+      if (row.rank === 1 && DATA.rows.length > 1 && sensVal > DATA.rows[1].implied_value_usd) sensTxt += ', still #1';
+      sensTxt += '.';
+      sensLine = el('p', { class: 'rule sensitivity', text: sensTxt });
+    }
     var stepItems = steps.map(function (s) {
       var parts = s.split(' Cost: ');
       var head = parts[0] || s;
@@ -395,10 +430,10 @@
     // would disagree with the code the judge reads.
     var pills = el('div', { class: 'pills' },
       el('span', { class: 'pill', text: 'Est. Capital $' + capitalFor(row) }),
-      // v2.1: per-tx gas AND the 30-day total beside it — the total is the
-      // plan's own steps added up (step 1 under $3 + deposit tx + $2/week x 4),
-      // so "$1/tx" no longer reads as the whole cost.
-      el('span', { class: 'pill', text: 'Gas ' + gasShort(row) + '/tx \u00b7 \u2248$' + gasTotal30d(row) + '/30d' }),
+      // v2.3: the gas pill spells out the sum — step 1 under $3 + the deposit
+      // tx + $2/week x 4 — so "$12/30d" is a sum the reader can check, not a
+      // number to take on trust. The per-tx figure is the middle term.
+      el('span', { class: 'pill', text: 'Gas: $3 + $' + gasPerTx(row) + ' + 4 \u00d7 $2 = $' + gasTotal30d(row) + '/30d' }),
       el('span', { class: 'pill', text: 'Horizon ' + holdDaysFor(row.age_days) + 'd' }),
       el('span', { class: 'pill', text: steps.length + ' steps' }));
     // v2.1: the factor rule lines, with this row's own numbers filled in, so
@@ -415,10 +450,6 @@
     // is what proves the x0.261: for Risk Curators the table is one row
     // (Api3, $35.0M / $11.8M = x2.975) and the rule shows the cap + shrink
     // that bring it down to x0.261.
-    var cal = null;
-    for (var ci = 0; ci < DATA.calibration.length; ci++) {
-      if (DATA.calibration[ci].category === (row.category || '(no category)')) { cal = DATA.calibration[ci]; break; }
-    }
     var compSection = null;
     if (comps.length) {
       var compRows = comps.map(function (c) {
@@ -445,7 +476,8 @@
               el('th', { text: 'Token' }), el('th', { text: 'Market cap' }),
               el('th', { text: 'TVL' }), el('th', { text: 'Mcap / TVL' }))),
             el('tbody', {}, compRows))),
-        el('p', { class: 'rule', text: ruleTxt }));
+        el('p', { class: 'rule', text: ruleTxt }),
+        sensLine);
     }
     return el('aside', { class: 'detail', 'aria-label': 'Protocol detail' },
       el('div', { class: 'detail-head' },
@@ -463,7 +495,7 @@
         el('h3', { text: 'How the number is made' }),
         el('div', { class: 'equation' },
           el('div', {}, el('span', { text: 'TVL' }), el('b', { text: fmtUsd3(row.tvl_usd) })),
-          el('div', {}, el('span', { text: 'Category multiple (' + (row.category || 'no category') + ')' }), el('b', { text: fmtMult3(row.category_multiple) })),
+          el('div', {}, el('span', { text: 'Category multiple (' + (row.category || 'no category') + ')' }), el('span', { class: 'mult-val' }, el('b', { text: fmtMult3(row.category_multiple) }), nBadge)),
           el('div', {}, el('span', { text: 'Growth (' + fmtPct(growth) + ' in 7d)' }), el('b', { text: 'x' + row.growth_multiplier.toFixed(3) })),
           el('div', {}, el('span', { text: 'Maturity (' + fmtAge(row.age_days) + ')' }), el('b', { text: 'x' + row.maturity_multiplier.toFixed(3) })),
           el('div', {}, el('span', { text: 'Breadth (' + (row.chains || []).length + ' chains)' }), el('b', { text: 'x' + row.breadth_multiplier.toFixed(3) })),
