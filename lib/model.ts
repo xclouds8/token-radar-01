@@ -95,7 +95,7 @@ export const MODEL: ModelConstants = {
   median_cap_multiple: 3,
 };
 
-export const MODEL_VERSION = 'radar-v2-catmed';
+export const MODEL_VERSION = 'radar-v2.3';
 
 /** How many pre-token protocols below the watchlist floor the early radar carries, by TVL. */
 export const EARLY_ROWS = 160;
@@ -430,7 +430,7 @@ function actionFor(p: SnapshotProtocol, capital: number, chain: string): string 
   const c = (p.category ?? '').toLowerCase();
   const name = p.name;
   if (c.includes('risk curator') || c.includes('capital allocator') || c.includes('curator') || c.includes('allocator'))
-    return `Deposit $${capital} of USDC into a ${name} vault on ${chain} and hold the vault shares so the curator's own points can count them.`;
+    return `Deposit $${capital} of USDC into a ${name} vault on ${chain} and hold the vault shares. Speculative: no points programme is confirmed in the snapshot — check the protocol's own site before assuming points.`;
   if (c.includes('lend') || c.includes('cdp') || c.includes('collateral'))
     return `Supply $${capital} of USDC to ${name} on ${chain}, then borrow $10 against it once so both sides of the market are active.`;
   if (c.includes('dex') || c.includes('amm'))
@@ -481,7 +481,7 @@ function weeklyFor(p: SnapshotProtocol, chain: string): string {
     return `Each week, route one payment of about $5 through ${p.name}.`;
   if (c.includes('governance'))
     return `Each week, check ${p.name}'s governance page and vote whenever a proposal is open.`;
-  return `Each week, make one qualifying action: a deposit, a swap, a vote or a claim inside ${p.name}.`;
+  return `Each week, top up the position by $25 once, on the same chain, and keep the receipt.`;
 }
 
 /**
