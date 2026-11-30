@@ -1,4 +1,10 @@
-// Token Radar v2.2 — the entry program (Node 22, standard library only).
+// Token Radar v2.3 — the entry program (Node 22, standard library only).
+// v2.3 changes the farm-step templates in lib/model.ts (step 2 tags the
+// points claim Speculative, step 3 names one concrete weekly action) and the
+// dashboard/ presentation (6-column board, farm cell, n=1 badge, sensitivity
+// line, calibration order, formula block). The four factors, the calibration
+// and the board's ranks and implied values are v2's, byte-identical in logic;
+// only board.json's farm_steps and the model version string move.
 // v2.2 fixes the crash that rejected v2's grade run (exit 1): main.ts used to
 // copy every file in screenshots/ to /output, but the repository keeps older
 // versions' shots as history (9 files at the v2.1 head), and buildDossier
@@ -38,7 +44,7 @@ const IMAGE_NAME = /^[A-Za-z0-9_][A-Za-z0-9._-]{0,127}$/;
 /** The screenshots this submission hands in: the current version's three views.
  * screenshots/ keeps older versions as history, so copying the whole directory
  * would hand the scorer 9 images and buildDossier refuses more than 4. */
-const SCREENSHOTS = ['1-board-v2.1.jpg', '2-detail-v2.1.jpg', '3-filtered-v2.1.jpg'];
+const SCREENSHOTS = ['1-board-v2.3.jpg', '2-detail-v2.3.jpg', '3-filtered-v2.3.jpg'];
 
 /** --name <value> out of the arguments, or the fallback. */
 function arg(name: string, fallback: string): string {
