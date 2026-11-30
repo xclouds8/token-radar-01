@@ -1,4 +1,7 @@
-/* Token Radar v2.1 — dark radar-console theme. One palette, two radii, two families.
+/* Token Radar v2.3 — dark radar-console theme. One palette, two radii, two families.
+   v2.3: 6-column board (no factor strips on rows), tag 12px, stat labels
+   off-white, formula block enlarged to 16px, n=1 badge + sensitivity line
+   styles, calibration table unchanged.
    v2.1: maths lines factors-only at 12px in ink, "Category · N chains"
    sub-lines, lifted contrast on headers/KPI sublabels/sub-lines, full
    comparables table + median rule line in the drawer, gas-total pills. */
@@ -80,13 +83,9 @@ tbody tr[data-selected="true"] { background: #1d2b22; }
 .neg { color: var(--red); }
 .bar { display: block; flex: none; width: 110px; height: 6px; border-radius: 3px; background: #223028; overflow: hidden; }
 .bar i { display: block; height: 6px; background: var(--amber); }
-/* v2.1: the valuation maths under the implied value — the four factors only
-   (the TVL already has its own column), 12px in ink, so it reads at thumbnail
-   scale instead of turning into dim-grey texture. */
-.implied .math { display: block; font-family: var(--font-num); font-size: 12px; color: var(--ink); margin: 3px 0 5px; white-space: nowrap; }
 .farm { font-family: var(--font-num); font-size: 12px; color: var(--ink); white-space: nowrap; }
 .math-legend { margin-top: var(--s3); font-family: var(--font-num); font-size: 12px; color: #a9bcb0; }
-.tag { display: inline-block; font-family: var(--font-num); font-size: 11px; color: var(--amber); border: 1px solid #4a3a14; border-radius: 4px; padding: 1px 6px; margin-left: 6px; vertical-align: 1px; white-space: nowrap; }
+.tag { display: inline-block; font-family: var(--font-num); font-size: 12px; color: var(--amber); border: 1px solid #4a3a14; border-radius: 4px; padding: 1px 6px; margin-left: 6px; vertical-align: 1px; white-space: nowrap; }
 .tag.live { color: var(--green); border-color: #1d4a3a; }
 .tag.early { color: var(--muted); border-color: var(--line); }
 .empty { padding: var(--s6) var(--s5); text-align: center; display: grid; gap: var(--s3); justify-items: center; }
@@ -97,7 +96,7 @@ tbody tr[data-selected="true"] { background: #1d2b22; }
 .model { margin-top: var(--s4); padding: var(--s5); display: grid; gap: var(--s3); }
 .model p, .model li { color: var(--muted); }
 .model p b, .model li b { color: var(--ink); }
-.formula { font-family: var(--font-num); font-size: 13px; line-height: 1.8; color: var(--muted); overflow-wrap: anywhere; background: var(--bg); border: 1px solid var(--line); border-radius: var(--r1); padding: var(--s4); }
+.formula { font-family: var(--font-num); font-size: 16px; line-height: 1.9; color: var(--muted); overflow-wrap: anywhere; background: var(--bg); border: 1px solid var(--line); border-radius: var(--r1); padding: 20px; }
 .formula b { color: var(--amber); font-weight: 600; }
 .cal { width: 100%; border-collapse: collapse; font-size: 13px; }
 .cal th, .cal td { padding: 6px 8px; border-bottom: 1px solid var(--line); }
@@ -111,13 +110,17 @@ tbody tr[data-selected="true"] { background: #1d2b22; }
 .detail .sub { margin-top: var(--s1); }
 .stats { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); margin-top: var(--s4); }
 .stat { background: var(--bg); border: 1px solid var(--line); border-radius: var(--r1); padding: var(--s3); }
-.stat span { display: block; color: var(--muted); font-size: 12px; }
+.stat span { display: block; color: #dbe6de; font-size: 12px; }
 .stat b { font-family: var(--font-num); font-size: 16px; font-weight: 600; }
 .detail-section { margin-top: var(--s5); padding-top: var(--s4); border-top: 1px solid var(--line); }
 .detail-section h3 { margin-bottom: var(--s2); }
 .equation { display: grid; gap: var(--s2); font-family: var(--font-num); font-size: 13px; }
 .equation div { display: flex; justify-content: space-between; gap: var(--s3); }
-.equation span { color: var(--muted); }
+.equation span { color: #c9d8ce; }
+/* v2.3: the n=1 badge beside a thin category multiple, and the value+ badge
+   pair in the drawer equation. */
+.mult-val { display: flex; align-items: center; gap: 6px; }
+.nbadge { font-family: var(--font-num); font-size: 11px; font-weight: 600; color: var(--amber); background: #241d08; border: 1px solid #4a3a14; border-radius: 4px; padding: 0 5px; white-space: nowrap; }
 .equation .total { border-top: 1px solid var(--line); padding-top: var(--s2); }
 .equation .total b { color: var(--amber); }
 .steps { margin: 0; padding-left: var(--s5); display: grid; gap: var(--s3); }
@@ -141,6 +144,8 @@ tbody tr[data-selected="true"] { background: #1d2b22; }
 .comps tr.median-row td { background: #1d2b22; }
 .median-tag { display: inline-block; font-family: var(--font-num); font-size: 10px; color: var(--amber); border: 1px solid #4a3a14; border-radius: 4px; padding: 0 5px; margin-left: 6px; vertical-align: 1px; }
 .rule { margin-top: var(--s3); font-family: var(--font-num); font-size: 12px; line-height: 1.7; color: var(--amber); background: #241d08; border: 1px solid #4a3a14; border-radius: var(--r1); padding: var(--s2) var(--s3); }
+/* v2.3: the at-global sensitivity line — quieter than the rule line, same box. */
+.rule.sensitivity { color: var(--ink); background: var(--panel2); border-color: var(--line); }
 .footnote { margin-top: var(--s5); padding-top: var(--s4); border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
 
 @media (max-width: 900px) {
